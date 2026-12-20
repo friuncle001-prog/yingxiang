@@ -41,7 +41,7 @@ D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new Decompres
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function md2h(md){return esc(md).replace(/^## (.*)$/gm,'<b style="font-size:19px">$1</b>').replace(/^### (.*)$/gm,'<b style="color:#c25a12">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function r(){
-document.getElementById('nav').innerHTML=SYS.map(s=>`<button class="l1 ${s==sys?'on':''}" onclick="sys=sys=='${s}'?'':'${s}';cur=null;r()">${NM[s]||s}<small>${D.filter(d=>d.s==s).length} ${s==sys?'▾':'▸'}</small></button>${s==sys?D.map((d,i)=>[d,i]).filter(([d])=>d.s==s).map(([d,i])=>`<div class="card" style="margin:4px 0 4px 12px;padding:9px 12px" onclick="cur=${i};r()">${esc(d.n)}</div>`).join(''):''}`).join('');
+document.getElementById('nav').innerHTML=SYS.map(s=>`<button class="l1 ${s==sys?'on':''}" onclick="sys=sys=='${s}'?'':'${s}';cur=null;r()">${NM[s]||s}<small>${D.filter(d=>d.s==s).length} ${s==sys?'▾':'▸'}</small></button>${s==sys?`<div style="max-height:38vh;overflow:auto;margin:4px 0">`+D.map((d,i)=>[d,i]).filter(([d])=>d.s==s).map(([d,i])=>`<div class="card" style="margin:4px 0 4px 12px;padding:9px 12px" onclick="cur=${i};r()">${esc(d.n)}</div>`).join('')+`</div>`:''}`).join('');
 document.getElementById('kws').innerHTML=HOT.map(k=>`<button class="${k==kw?'on':''}" onclick="kw=kw=='${k}'?'':'${k}';cur=null;r()">${k}</button>`).join('');
 const v=document.getElementById('view');
 if(cur!=null){v.innerHTML=`<button class="back" onclick="cur=null;r()">← 返回目录</button><article>${md2h(D[cur].md)}</article>`;window.scrollTo(0,0);return}
