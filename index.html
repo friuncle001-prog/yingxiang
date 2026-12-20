@@ -7,7 +7,7 @@ header{padding:28px 20px 10px;max-width:1080px;margin:auto}
 h1{margin:0;font-size:30px;letter-spacing:2px}h1 span{color:#e8762d}
 .sub{color:#8a7d6b;font-size:13px;margin-top:6px}
 .wrap{max-width:1080px;margin:auto;padding:10px 20px 40px;display:grid;grid-template-columns:230px 1fr;gap:22px}
-@media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static}}select#sysSel{display:none;width:100%;padding:11px;border:1px solid #e3d5bd;border-radius:10px;background:#fffdf8;font-size:16px;font-family:inherit;margin-bottom:10px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static}}select#sysPick,select#disPick{display:block;width:100%;padding:11px;border:1px solid #e3d5bd;border-radius:10px;background:#fffdf8;font-size:16px;font-family:inherit;margin-bottom:10px}select#sysSel{display:none;width:100%;padding:11px;border:1px solid #e3d5bd;border-radius:10px;background:#fffdf8;font-size:16px;font-family:inherit;margin-bottom:10px}
 nav{background:#fffdf8;border:1px solid #eadfce;border-radius:14px;padding:14px;height:fit-content;position:sticky;top:14px}
 nav h4{margin:4px 0 10px;color:#e8762d;font-size:14px;letter-spacing:2px}
 .l1{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;color:#2b2620}
@@ -28,7 +28,7 @@ footer{text-align:center;color:#a4937d;font-size:12px;padding:16px}
 </style></head><body>
 <header><h1>影像<span>精读</span></h1><div class="sub">报告书写 · 鉴别诊断 · 关键词索引</div></header>
 <div class="wrap"><nav><h4>一级目录</h4><select id="sysSel" onchange="sys=this.value;cur=null;r()"></select><div id="nav"></div></nav>
-<main><input id="q" placeholder="搜疾病或关键词…"><details id="kwBox" open style="margin-bottom:12px"><summary style="cursor:pointer;color:#c25a12;font-size:14px;padding:4px 0">关键词索引</summary><div class="kw" id="kws" style="margin-top:8px"></div></details><div id="view">加载中…</div></main></div>
+<main><select id="sysPick" onchange="sys=this.value;cur=null;r()"></select><select id="disPick" onchange="cur=this.value==''?null:+this.value;r()"></select><input id="q" placeholder="搜疾病或关键词…"><details id="kwBox" open style="margin-bottom:12px"><summary style="cursor:pointer;color:#c25a12;font-size:14px;padding:4px 0">关键词索引</summary><div class="kw" id="kws" style="margin-top:8px"></div></details><div id="view">加载中…</div></main></div>
 <footer>访问 <span id="busuanzi_value_site_pv">-</span> 次 · 访客 <span id="busuanzi_value_site_uv">-</span> 人</footer>
 <script>
 let D=[],sys='神经',kw='',cur=null,openG='';if(innerWidth<=760)document.getElementById('kwBox').removeAttribute('open');
@@ -41,6 +41,8 @@ D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new Decompres
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function md2h(md){return esc(md).replace(/^## (.*)$/gm,'<b style="font-size:19px">$1</b>').replace(/^### (.*)$/gm,'<b style="color:#c25a12">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function r(){
+document.getElementById('sysPick').innerHTML='<option value="">选择系统…</option>'+SYS.map(s=>`<option ${s==sys?'selected':''} value="${s}">${NM[s]||s}（${D.filter(d=>d.s==s).length}）</option>`).join('');
+document.getElementById('disPick').innerHTML='<option value="">选择疾病…</option>'+D.map((d,i)=>[d,i]).filter(([d])=>d.s==sys).map(([d,i])=>`<option ${i==cur?'selected':''} value="${i}">${esc(d.n)}</option>`).join('');
 document.getElementById('nav').innerHTML=SYS.map(s=>`<button class="l1 ${s==sys?'on':''}" onclick="sys=sys=='${s}'?'':'${s}';cur=null;r()">${NM[s]||s}<small>${D.filter(d=>d.s==s).length} ${s==sys?'▾':'▸'}</small></button>${s==sys?`<div style="max-height:38vh;overflow:auto;margin:4px 0">`+D.map((d,i)=>[d,i]).filter(([d])=>d.s==s).map(([d,i])=>`<div class="card" style="margin:4px 0 4px 12px;padding:9px 12px" onclick="cur=${i};sys='';r();document.getElementById('view').scrollIntoView()">${esc(d.n)}</div>`).join('')+`</div>`:''}`).join('');
 document.getElementById('kws').innerHTML=HOT.map(k=>`<button class="${k==kw?'on':''}" onclick="kw=kw=='${k}'?'':'${k}';cur=null;r()">${k}</button>`).join('');
 const v=document.getElementById('view');
