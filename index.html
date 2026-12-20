@@ -7,7 +7,7 @@ header{padding:28px 20px 10px;max-width:1080px;margin:auto}
 h1{margin:0;font-size:30px;letter-spacing:2px}h1 span{color:#e8762d}
 .sub{color:#8a7d6b;font-size:13px;margin-top:6px}
 .wrap{max-width:1080px;margin:auto;padding:10px 20px 40px;display:grid;grid-template-columns:230px 1fr;gap:22px}
-@media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static}#nav{display:none}select#sysSel{display:block}}select#sysSel{display:none;width:100%;padding:11px;border:1px solid #e3d5bd;border-radius:10px;background:#fffdf8;font-size:16px;font-family:inherit;margin-bottom:10px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static}}select#sysSel{display:none;width:100%;padding:11px;border:1px solid #e3d5bd;border-radius:10px;background:#fffdf8;font-size:16px;font-family:inherit;margin-bottom:10px}
 nav{background:#fffdf8;border:1px solid #eadfce;border-radius:14px;padding:14px;height:fit-content;position:sticky;top:14px}
 nav h4{margin:4px 0 10px;color:#e8762d;font-size:14px;letter-spacing:2px}
 .l1{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;color:#2b2620}
@@ -32,7 +32,7 @@ footer{text-align:center;color:#a4937d;font-size:12px;padding:16px}
 <footer>访问 <span id="busuanzi_value_site_pv">-</span> 次 · 访客 <span id="busuanzi_value_site_uv">-</span> 人</footer>
 <script>
 let D=[],sys='神经',kw='',cur=null,openG='';if(innerWidth<=760)document.getElementById('kwBox').removeAttribute('open');
-const SYS=['综合','神经','头颈与乳腺','胸部与呼吸','心血管','肝胆胰脾','消化','泌尿与生殖','骨肌','儿科','介入'];
+const NM={'神经':'神经系统','心血管':'循环系统','胸部与呼吸':'呼吸系统','消化':'消化系统','骨肌':'骨肌系统'};const SYS=['综合','神经','头颈与乳腺','胸部与呼吸','心血管','肝胆胰脾','消化','泌尿与生殖','骨肌','儿科','介入'];
 const HOT=['TNM','分期','强化','钙化','淋巴结','转移','DWI','结石','出血','梗死','骨折','积液','狭窄','侵犯','癌栓','磨玻璃','结节','测量','分级','危急值'];
 const GROUPS=[['肿瘤',/癌|瘤|肉瘤|淋巴瘤|转移|占位/],['感染与炎症',/炎|脓肿|结核|感染/],['血管',/动脉|静脉|血管|血栓|栓塞|出血|梗死|夹层/],['外伤',/骨折|脱位|损伤|挫伤|破裂|外伤/],['先天与发育',/先天|发育|畸形|儿童|新生儿/],['退行与代谢',/退行|增生|萎缩|硬化|脂肪|囊肿/]];
 function grp(n){for(const[g,r]of GROUPS)if(r.test(n))return g;return'其他'}
@@ -41,15 +41,14 @@ D=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new Decompres
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function md2h(md){return esc(md).replace(/^## (.*)$/gm,'<b style="font-size:19px">$1</b>').replace(/^### (.*)$/gm,'<b style="color:#c25a12">$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function r(){
-document.getElementById('sysSel').innerHTML=SYS.map(s=>`<option ${s==sys?'selected':''} value="${s}">${s}（${D.filter(d=>d.s==s).length}）</option>`).join('');document.getElementById('nav').innerHTML=SYS.map(s=>`<button class="l1 ${s==sys?'on':''}" onclick="sys='${s}';cur=null;r()">${s}<small>${D.filter(d=>d.s==s).length}</small></button>`).join('');
+document.getElementById('nav').innerHTML=SYS.map(s=>`<button class="l1 ${s==sys?'on':''}" onclick="sys=sys=='${s}'?'':'${s}';cur=null;r()">${NM[s]||s}<small>${D.filter(d=>d.s==s).length} ${s==sys?'▾':'▸'}</small></button>${s==sys?D.map((d,i)=>[d,i]).filter(([d])=>d.s==s).map(([d,i])=>`<div class="card" style="margin:4px 0 4px 12px;padding:9px 12px" onclick="cur=${i};r()">${esc(d.n)}</div>`).join(''):''}`).join('');
 document.getElementById('kws').innerHTML=HOT.map(k=>`<button class="${k==kw?'on':''}" onclick="kw=kw=='${k}'?'':'${k}';cur=null;r()">${k}</button>`).join('');
 const v=document.getElementById('view');
 if(cur!=null){v.innerHTML=`<button class="back" onclick="cur=null;r()">← 返回目录</button><article>${md2h(D[cur].md)}</article>`;window.scrollTo(0,0);return}
 const q=document.getElementById('q').value;
-let f=D.map((d,i)=>[d,i]).filter(([d])=>d.s==sys&&(!kw||(d.kw||[]).includes(kw))&&(!q||d.n.includes(q)||d.md.includes(q)));
-if(q||kw)f=D.map((d,i)=>[d,i]).filter(([d])=>(!kw||(d.kw||[]).includes(kw))&&(!q||d.n.includes(q)||d.md.includes(q)));
-const by={};f.forEach(([d,i])=>{(by[grp(d.n)]=by[grp(d.n)]||[]).push([d,i])});
-const openAll=!!(q||kw);v.innerHTML=Object.keys(by).map(g=>`<div class="l2" onclick="openG=openG=='${g}'?'':'${g}';r()">${g} · ${by[g].length} 条 <span style="float:right">${openAll||openG==g?'▾':'▸'}</span></div>${openAll||openG==g?`<div class="grid">${by[g].map(([d,i])=>`<div class="card" onclick="cur=${i};r()">${esc(d.n)}</div>`).join('')}</div>`:''}`).join('')||'没有匹配条目';
+if(q||kw){let f=D.map((d,i)=>[d,i]).filter(([d])=>(!kw||(d.kw||[]).includes(kw))&&(!q||d.n.includes(q)||d.md.includes(q)));
+v.innerHTML=f.length?`<div class="grid">${f.map(([d,i])=>`<div class="card" onclick="cur=${i};r()">${esc(d.n)}</div>`).join('')}</div>`:'没有匹配条目';return}
+v.innerHTML='<div style="color:#8a7d6b;padding:20px 4px">点左侧一级目录展开疾病名，点疾病名在这里看影像详情。</div>';
 }
 document.getElementById('q').oninput=()=>{cur=null;r()};load();
 </script><script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></body></html>
