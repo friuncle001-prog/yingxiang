@@ -15,7 +15,7 @@ nav h4{margin:4px 0 10px;color:#e8762d;font-size:14px;letter-spacing:2px}
 .l1 small{color:#a4937d;float:right}
 main{min-width:0}
 input{width:100%;padding:11px 14px;border:1px solid #e3d5bd;border-radius:99px;background:#fffdf8;font-size:15px;font-family:inherit;margin-bottom:14px}
-.l2{margin:18px 0 8px;font-size:16px;color:#c25a12;border-left:4px solid #e8762d;padding-left:9px}
+.l2{cursor:pointer;margin:14px 0 8px;background:#fffdf8;border:1px solid #eadfce;border-radius:10px;padding:12px;font-size:16px;color:#c25a12;border-left:4px solid #e8762d;padding-left:9px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .card{background:#fffdf8;border:1px solid #eadfce;border-radius:12px;padding:13px 15px;cursor:pointer;font-size:15px;line-height:1.5}
 .card:hover{border-color:#e8762d}
@@ -31,7 +31,7 @@ footer{text-align:center;color:#a4937d;font-size:12px;padding:16px}
 <main><input id="q" placeholder="搜疾病或关键词…"><div id="view">加载中…</div></main></div>
 <footer>访问 <span id="busuanzi_value_site_pv">-</span> 次 · 访客 <span id="busuanzi_value_site_uv">-</span> 人</footer>
 <script>
-let D=[],sys='神经',kw='',cur=null;
+let D=[],sys='神经',kw='',cur=null,openG='';
 const SYS=['综合','神经','头颈与乳腺','胸部与呼吸','心血管','肝胆胰脾','消化','泌尿与生殖','骨肌','儿科','介入'];
 const HOT=['TNM','分期','强化','钙化','淋巴结','转移','DWI','结石','出血','梗死','骨折','积液','狭窄','侵犯','癌栓','磨玻璃','结节','测量','分级','危急值'];
 const GROUPS=[['肿瘤',/癌|瘤|肉瘤|淋巴瘤|转移|占位/],['感染与炎症',/炎|脓肿|结核|感染/],['血管',/动脉|静脉|血管|血栓|栓塞|出血|梗死|夹层/],['外伤',/骨折|脱位|损伤|挫伤|破裂|外伤/],['先天与发育',/先天|发育|畸形|儿童|新生儿/],['退行与代谢',/退行|增生|萎缩|硬化|脂肪|囊肿/]];
@@ -49,7 +49,7 @@ const q=document.getElementById('q').value;
 let f=D.map((d,i)=>[d,i]).filter(([d])=>d.s==sys&&(!kw||(d.kw||[]).includes(kw))&&(!q||d.n.includes(q)||d.md.includes(q)));
 if(q||kw)f=D.map((d,i)=>[d,i]).filter(([d])=>(!kw||(d.kw||[]).includes(kw))&&(!q||d.n.includes(q)||d.md.includes(q)));
 const by={};f.forEach(([d,i])=>{(by[grp(d.n)]=by[grp(d.n)]||[]).push([d,i])});
-v.innerHTML=Object.keys(by).map(g=>`<div class="l2">${g} · ${by[g].length}</div><div class="grid">${by[g].map(([d,i])=>`<div class="card" onclick="cur=${i};r()">${esc(d.n)}</div>`).join('')}</div>`).join('')||'没有匹配条目';
+const openAll=!!(q||kw);v.innerHTML=Object.keys(by).map(g=>`<div class="l2" onclick="openG=openG=='${g}'?'':'${g}';r()">${g} · ${by[g].length} 条 <span style="float:right">${openAll||openG==g?'▾':'▸'}</span></div>${openAll||openG==g?`<div class="grid">${by[g].map(([d,i])=>`<div class="card" onclick="cur=${i};r()">${esc(d.n)}</div>`).join('')}</div>`:''}`).join('')||'没有匹配条目';
 }
 document.getElementById('q').oninput=()=>{cur=null;r()};load();
 </script><script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></body></html>
